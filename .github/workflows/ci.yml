@@ -55,7 +55,7 @@ jobs:
 
     steps:
       - name: Checkout meta-sirius
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Show repository tree
         run: |
@@ -102,7 +102,7 @@ jobs:
 
     steps:
       - name: Checkout meta-sirius
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Python dependencies
         run: |
@@ -123,7 +123,7 @@ jobs:
 
     steps:
       - name: Checkout meta-sirius
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Yocto host dependencies
         run: |
@@ -167,15 +167,17 @@ jobs:
           cd "${RUNNER_TEMP}/yocto"
           source openembedded-core/oe-init-build-env "${BUILD_DIR}"
 
-          echo "Available meta-sirius recipes:"
-          bitbake-layers show-recipes | grep -E "sirius|fail2ban|shellhub|wolfssl|helloworld|fastfetch|waypipe|lolcat" || true
+          # Ubuntu 24.04 can block BitBake's unprivileged user namespaces.
+          # Only change the ephemeral hosted VM, and restore it even on failure.
+          key=kernel.apparmor_restrict_unprivileged_userns
+          if [[ "$(sysctl -n "$key" 2>/dev/null)" == 1 && "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
+            trap 'sudo sysctl -w "$key=1"' EXIT
+            sudo sysctl -w "$key=0"
+          fi
+          unshare --user --map-root-user true
 
-          echo "Checking configured layers:"
           bitbake-layers show-layers
-
-          echo "Running BitBake parse check:"
           bitbake -p
-
           bitbake -g "${TARGET_IMAGE}" sirius-sd-card-image edge-agent
 
   ci-summary:
