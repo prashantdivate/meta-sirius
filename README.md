@@ -348,6 +348,18 @@ Or open the guide directly:
 
 ---
 
+## Soul Room fleet management
+
+Add the optional [Soul Room Edge Agent](https://github.com/prashantdivate/soul-room-edge-platform)
+to a systemd image for device telemetry and remote diagnostics.
+
+```bitbake
+IMAGE_INSTALL:append = " edge-agent"
+```
+
+[Build and enroll your first board](docs/soul-room.md) with `edge-agentctl`.
+The service waits for device enrollment before starting automatically.
+
 ## ShellHub remote access support
 
 meta-sirius includes ShellHub agent integration for secure reverse SSH access to embedded Linux devices.
