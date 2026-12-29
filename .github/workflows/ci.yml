@@ -3,10 +3,7 @@ name: meta-sirius CI
 on:
   push:
     branches:
-      - master
-      - main
-      - kirkstone
-      - scarthgap
+      - blacksail
     paths:
       - "**.bb"
       - "**.bbappend"
@@ -14,7 +11,7 @@ on:
       - "conf/**"
       - "classes/**"
       - "recipes-*/**"
-      - "wic/**"
+      - "files/wic/**"
       - "scripts/**"
       - "docs/**"
       - "README.md"
@@ -22,10 +19,7 @@ on:
 
   pull_request:
     branches:
-      - master
-      - main
-      - kirkstone
-      - scarthgap
+      - blacksail
     paths:
       - "**.bb"
       - "**.bbappend"
@@ -33,7 +27,7 @@ on:
       - "conf/**"
       - "classes/**"
       - "recipes-*/**"
-      - "wic/**"
+      - "files/wic/**"
       - "scripts/**"
       - "docs/**"
       - "README.md"
@@ -49,16 +43,15 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  YOCTO_BRANCH: kirkstone
+  YOCTO_BRANCH: blacksail
   MACHINE: qemux86-64
-  DISTRO: poky
   BUILD_DIR: build
   TARGET_IMAGE: sirius-dev-image
 
 jobs:
   repository-checks:
     name: Repository checks
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout meta-sirius
@@ -104,7 +97,7 @@ jobs:
 
   oelint:
     name: oelint-adv
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: repository-checks
 
     steps:
@@ -124,7 +117,7 @@ jobs:
 
   yocto-parse:
     name: Yocto parse check
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: oelint
     timeout-minutes: 90
 
@@ -138,38 +131,33 @@ jobs:
           sudo apt-get install -y \
             gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio \
             python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping \
-            python3-git python3-jinja2 python3-subunit zstd liblz4-tool file locales \
+            python3-git python3-jinja2 python3-subunit zstd lz4 file locales \
             libacl1
 
           sudo locale-gen en_US.UTF-8
 
-      - name: Clone Poky
+      - name: Clone OpenEmbedded Core and BitBake
         run: |
           mkdir -p "${RUNNER_TEMP}/yocto"
           cd "${RUNNER_TEMP}/yocto"
-          git clone --depth 1 --branch "${YOCTO_BRANCH}" https://git.yoctoproject.org/poky
+          git clone --depth 1 --branch "${YOCTO_BRANCH}" https://github.com/openembedded/openembedded-core.git
+          git clone --depth 1 --branch 2.20 https://github.com/openembedded/bitbake.git openembedded-core/bitbake
 
       - name: Clone meta-openembedded
         run: |
           cd "${RUNNER_TEMP}/yocto"
-          git clone --depth 1 --branch "${YOCTO_BRANCH}" https://git.openembedded.org/meta-openembedded
+          git clone --depth 1 --branch "${YOCTO_BRANCH}" https://github.com/openembedded/meta-openembedded.git
 
       - name: Configure Yocto build
         shell: bash
         run: |
           cd "${RUNNER_TEMP}/yocto"
-          source poky/oe-init-build-env "${BUILD_DIR}"
+          source openembedded-core/oe-init-build-env "${BUILD_DIR}"
 
           echo 'MACHINE = "${{ env.MACHINE }}"' >> conf/local.conf
-          echo 'DISTRO = "${{ env.DISTRO }}"' >> conf/local.conf
-          echo 'PACKAGE_CLASSES = "package_ipk"' >> conf/local.conf
-          echo 'EXTRA_IMAGE_FEATURES += "debug-tweaks"' >> conf/local.conf
+          echo 'INIT_MANAGER = "systemd"' >> conf/local.conf
 
-          bitbake-layers add-layer "${GITHUB_WORKSPACE}"
-          bitbake-layers add-layer "${RUNNER_TEMP}/yocto/meta-openembedded/meta-oe"
-          bitbake-layers add-layer "${RUNNER_TEMP}/yocto/meta-openembedded/meta-python"
-          bitbake-layers add-layer "${RUNNER_TEMP}/yocto/meta-openembedded/meta-networking"
-          bitbake-layers add-layer "${RUNNER_TEMP}/yocto/meta-openembedded/meta-filesystems"
+          bitbake-layers add-layer ../meta-openembedded/meta-oe ../meta-openembedded/meta-python ../meta-openembedded/meta-networking ../meta-openembedded/meta-filesystems "${GITHUB_WORKSPACE}"
 
           bitbake-layers show-layers
 
@@ -177,7 +165,7 @@ jobs:
         shell: bash
         run: |
           cd "${RUNNER_TEMP}/yocto"
-          source poky/oe-init-build-env "${BUILD_DIR}"
+          source openembedded-core/oe-init-build-env "${BUILD_DIR}"
 
           echo "Available meta-sirius recipes:"
           bitbake-layers show-recipes | grep -E "sirius|fail2ban|shellhub|wolfssl|helloworld|fastfetch|waypipe|lolcat" || true
@@ -188,20 +176,11 @@ jobs:
           echo "Running BitBake parse check:"
           bitbake -p
 
-      - name: Check target image exists
-        shell: bash
-        run: |
-          cd "${RUNNER_TEMP}/yocto"
-          source poky/oe-init-build-env "${BUILD_DIR}"
+          bitbake -g "${TARGET_IMAGE}" sirius-sd-card-image edge-agent
 
-          bitbake-layers show-recipes "${TARGET_IMAGE}" || {
-            echo "ERROR: ${TARGET_IMAGE} recipe not found"
-            exit 1
-          }
-
-  dry-run-summary:
+  ci-summary:
     name: CI summary
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs:
       - repository-checks
       - oelint

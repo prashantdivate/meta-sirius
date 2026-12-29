@@ -5,9 +5,8 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 HOMEPAGE = "https://github.com/jaseg/lolcat"
 
-SRC_URI = "git://github.com/jaseg/lolcat.git;branch=master;rev=35dca3d0a381496d7195cd78f5b24aa7b62f2154"
+SRC_URI = "git://github.com/jaseg/lolcat.git;protocol=https;branch=master;rev=35dca3d0a381496d7195cd78f5b24aa7b62f2154"
 
-S = "${WORKDIR}/git"
 
 do_compile() {
     CFLAGS="${CFLAGS} ${LDFLAGS}"

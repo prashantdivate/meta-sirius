@@ -1,25 +1,18 @@
 SUMMARY = "Waypipe - A Wayland proxy for remote desktop connections"
-LICENSE = "CLOSED"
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://COPYING;md5=8d7db6ad0f23e19c0b06843828b6ec4f"
 
-SRCBRANCH = "master"
-#SRC_URI = "https://gitlab.freedesktop.org/mstoeckl/waypipe/-/archive/master/waypipe-master.tar"
-SRC_URI = "git://gitlab.freedesktop.org/mstoeckl/waypipe.git;protocol=https;branch=master"
-SRCREV = "${AUTOREV}"
-SRC_URI[sha256sum] = "8f13d501118505a3f47c236837c7af472ad79177674827b88ac077014ebbca56"
-
-S = "${WORKDIR}/git"
+SRC_URI = "git://gitlab.freedesktop.org/mstoeckl/waypipe.git;protocol=https;nobranch=1"
+SRCREV = "db328a8984382a4b985c4e4a3b69b11ad1e078a0"
+PV = "0.9.2"
 
 DEPENDS = "weston wayland-native"
 #DEPENDS = "wayland liblz4 libzstd libgbm libdrm ffmpeg libva scdoc ssh x264"
 
-inherit meson
+inherit meson pkgconfig
 
 EXTRA_OEMESON += " \
     --buildtype debugoptimized \
     "
-
-do_install() {
-    DESTDIR=${D} ninja -C ${WORKDIR}/build install
-}
 
 FILES:${PN} += "${datadir}"

@@ -9,9 +9,9 @@ INITSCRIPT_PARAMS = "start 09 S ."
 
 inherit update-rc.d
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_install () {
     install -d ${D}${sysconfdir}/init.d/
-    install -c -m 755 ${WORKDIR}/${INITSCRIPT_NAME} ${D}${sysconfdir}/init.d/${INITSCRIPT_NAME}
+    install -c -m 755 ${UNPACKDIR}/${INITSCRIPT_NAME} ${D}${sysconfdir}/init.d/${INITSCRIPT_NAME}
 }

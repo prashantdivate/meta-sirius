@@ -9,7 +9,8 @@ SECTION = "console/utils"
 HOMEPAGE = "https://github.com/fastfetch-cli/fastfetch"
 BUGTRACKER = "https://github.com/fastfetch-cli/fastfetch/issues"
 
-LICENSE = "CLOSED"
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=83d9effb45945153bc98303441b5c03f"
 
 SRC_URI = " \
             git://github.com/fastfetch-cli/fastfetch;protocol=https;branch=master \
@@ -17,7 +18,6 @@ SRC_URI = " \
             "
 
 SRCREV = "563f9598be7f966007c640559c695ac47fe821f3"
-S = "${WORKDIR}/git"
 
 # Inherit the cmake class for building the project.
 inherit cmake
@@ -32,7 +32,7 @@ do_install(){
 
     #Add the custom configuration
     install -d ${D}${sysconfdir}/fastfetch
-    install -m 0644 ${WORKDIR}/config.jsonc ${D}${sysconfdir}/fastfetch/config.jsonc
+    install -m 0644 ${UNPACKDIR}/config.jsonc ${D}${sysconfdir}/fastfetch/config.jsonc
 }
 
 FILES:${PN} += " \

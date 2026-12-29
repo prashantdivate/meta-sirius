@@ -11,15 +11,15 @@ SRC_URI:append = " file://logrotate.conf \
 
 do_install:append() {
     install -d ${D}${sysconfdir}
-    install -m 644 ${WORKDIR}/logrotate.conf ${D}${sysconfdir}
+    install -m 644 ${UNPACKDIR}/logrotate.conf ${D}${sysconfdir}
 
     install -d ${D}${systemd_unitdir}/system
-    install -m 644 ${WORKDIR}/logrotate.service ${D}${systemd_unitdir}/system
-    install -m 644 ${WORKDIR}/logrotate.timer ${D}${systemd_unitdir}/system
-    install -m 644 ${WORKDIR}/shutdown-savelog.service ${D}${systemd_unitdir}/system
+    install -m 644 ${UNPACKDIR}/logrotate.service ${D}${systemd_unitdir}/system
+    install -m 644 ${UNPACKDIR}/logrotate.timer ${D}${systemd_unitdir}/system
+    install -m 644 ${UNPACKDIR}/shutdown-savelog.service ${D}${systemd_unitdir}/system
 
     install -d ${D}/usr/local/bin
-    install -m 755  ${WORKDIR}/cleanlog ${D}/usr/local/bin/
+    install -m 755  ${UNPACKDIR}/cleanlog ${D}/usr/local/bin/
 
 }
 

@@ -14,7 +14,7 @@ LIC_FILES_CHKSUM = "file://README.md;md5=5b581193c7721283bac8d9d1466ab6af"
 SRC_URI = "https://github.com/canonical/cloud-utils/archive/refs/tags/${PV}.tar.gz;downloadfilename=cloud-utils-${PV}.tar.gz"
 SRC_URI[sha256sum] = "338770d637788466aacfcbcec17a8d0046f92a13cc3b25fce8fceadb02a7339f"
 
-S = "${WORKDIR}/cloud-utils-${PV}"
+S = "${UNPACKDIR}/cloud-utils-${PV}"
 
 #inherit autotools
 

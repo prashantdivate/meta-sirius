@@ -14,9 +14,8 @@ IMAGE_INSTALL:append = " edge-agent"
 ```
 
 Run `bitbake edge-agent` to build the package alone, then rebuild and flash
-your usual image. The recipe builds both commands from pinned source on
-an x86-64 Linux host using a checksum-verified Go compiler. Targets are
-x86-64, ARM64 and ARMv7 or newer 32-bit ARM.
+your usual image. The recipe builds both commands from pinned source with
+Blacksail’s Go toolchain and target tuning. No separate Go installation is required.
 
 ## Connect one board
 

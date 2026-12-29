@@ -17,7 +17,7 @@ SRC_URI = " \
     file://LICENSE \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 B = "${WORKDIR}/build"
 
 inherit python3native features_check

@@ -12,7 +12,7 @@
   <a href="https://github.com/prashantdivate/meta-sirius/actions">
     <img src="https://img.shields.io/github/actions/workflow/status/prashantdivate/meta-sirius/ci.yml?label=CI&style=flat-square" alt="CI status">
   </a>
-  <a href="https://github.com/prashantdivate/meta-sirius/blob/master/LICENSE">
+  <a href="https://github.com/prashantdivate/meta-sirius/blob/blacksail/LICENSE">
     <img src="https://img.shields.io/github/license/prashantdivate/meta-sirius?style=flat-square" alt="License">
   </a>
   <a href="https://github.com/prashantdivate/meta-sirius/stargazers">
@@ -64,7 +64,7 @@ meta-sirius currently includes support for the following features:
 
 * systemd support
 * Extra user configuration support
-* Root user password configuration example
+* Provision login credentials in your product configuration before flashing
 * Boot-time userspace application support
 * Helper scripts and custom utilities
 * ShellHub integration support
@@ -129,7 +129,7 @@ meta-sirius/
 ├── recipes-support/            # Supporting packages
 ├── recipes-wolfssl/            # wolfSSL integration
 ├── scripts/                    # Developer workflow helper scripts
-├── wic/                        # WIC image layout files
+├── files/wic/                        # WIC image layout files
 ├── LICENSE
 └── README.md
 ```
@@ -137,47 +137,13 @@ meta-sirius/
 
 ## Layer compatibility
 
-The layer currently declares compatibility with the following Yocto releases:
-
-| Yocto release | Status   |
-| ------------- | -------- |
-| zeus          | Declared |
-| dunfell       | Declared |
-| honister      | Declared |
-| kirkstone     | Declared |
-
-> Note: Compatibility should be updated only after validating the layer with newer Yocto releases.
-
-Recommended future targets:
-
-| Yocto release | Recommendation                       |
-| ------------- | ------------------------------------ |
-| kirkstone     | Keep as stable LTS baseline          |
-| scarthgap     | Recommended modern LTS target        |
-| walnascar     | Recommended future validation target |
-
----
+Use the branch matching your Yocto release. This branch targets **Yocto 6.1
+(Blacksail)** with BitBake 2.20. New release lines use the Yocto codename.
+Older checkouts keep their own metadata.
 
 ## Dependencies
 
-A typical Yocto/Poky setup is required.
-
-Recommended base layers:
-
-```text
-poky/meta
-poky/meta-poky
-poky/meta-yocto-bsp
-```
-
-Depending on the selected recipes and image features, additional OpenEmbedded layers may be required:
-
-```text
-meta-openembedded/meta-oe
-meta-openembedded/meta-python
-meta-openembedded/meta-networking
-meta-openembedded/meta-filesystems
-```
+Use OpenEmbedded Core and meta-openembedded from the same release series.
 
 Recommended tools on the host system:
 
@@ -186,7 +152,7 @@ sudo apt update
 sudo apt install -y \
   gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio \
   python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping \
-  libegl1-mesa libsdl1.2-dev xterm file locales
+  libegl1 libsdl2-dev zstd lz4 xterm file locales
 ```
 
 > Package requirements can vary depending on your Linux distribution and Yocto release.
@@ -195,58 +161,22 @@ sudo apt install -y \
 
 ## Getting started
 
-### 1. Clone the layer
+Run these commands from an empty development directory on Linux.
 
 ```sh
-git clone https://github.com/prashantdivate/meta-sirius.git
+git clone -b blacksail https://github.com/openembedded/openembedded-core.git
+git clone -b 2.20 https://github.com/openembedded/bitbake.git openembedded-core/bitbake
+git clone -b blacksail https://github.com/openembedded/meta-openembedded.git
+git clone -b blacksail https://github.com/prashantdivate/meta-sirius.git
+source openembedded-core/oe-init-build-env build
+echo 'INIT_MANAGER = "systemd"' >> conf/local.conf
+bitbake-layers add-layer ../meta-openembedded/meta-oe ../meta-openembedded/meta-python ../meta-openembedded/meta-networking ../meta-openembedded/meta-filesystems ../meta-sirius
+bitbake -p
+bitbake sirius-dev-image
 ```
 
-### 2. Add the layer to your Yocto build
-
-From your Yocto build directory, run:
-
-```sh
-bitbake-layers add-layer /path/to/meta-sirius
-```
-
-Or manually add the layer path to `conf/bblayers.conf`:
-
-```conf
-BBLAYERS += "/path/to/meta-sirius"
-```
-
-Example:
-
-```conf
-BBLAYERS ?= " \
-  /path/to/poky/meta \
-  /path/to/poky/meta-poky \
-  /path/to/poky/meta-yocto-bsp \
-  /path/to/meta-openembedded/meta-oe \
-  /path/to/meta-openembedded/meta-python \
-  /path/to/meta-openembedded/meta-networking \
-  /path/to/meta-sirius \
-"
-```
-
-### 3. Set up the build environment
-
-Example using Poky:
-
-```sh
-source oe-init-build-env build
-```
-
-Set your target machine and distro in `conf/local.conf`.
-
-Example:
-
-```conf
-MACHINE ??= "qemux86-64"
-DISTRO ?= "poky"
-```
-
----
+The default machine is `qemux86-64`. Select your BSP and machine in the build
+configuration for hardware. Provision credentials before deployment.
 
 ## Available images
 
@@ -416,7 +346,7 @@ The layer supports WIC image generation for SD-card deployment.
 WIC layout files are stored under:
 
 ```text
-wic/
+files/wic/
 ```
 
 The SD-card image recipe uses a WIC layout to generate deployable image artifacts.

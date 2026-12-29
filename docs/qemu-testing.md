@@ -16,21 +16,22 @@ sudo apt update
 sudo apt install -y \
   gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio \
   python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping \
-  python3-git python3-jinja2 python3-subunit zstd liblz4-tool file locales \
+  python3-git python3-jinja2 python3-subunit zstd lz4 file locales \
   qemu-system-x86
 ```
 
 ## 2. Clone Yocto Layers
 
-Example using the `kirkstone` branch:
+Example using the `blacksail` branch:
 
 ```sh
 mkdir -p ~/yocto
 cd ~/yocto
 
-git clone -b kirkstone https://git.yoctoproject.org/poky
-git clone -b kirkstone https://git.openembedded.org/meta-openembedded
-git clone https://github.com/prashantdivate/meta-sirius.git
+git clone -b blacksail https://github.com/openembedded/openembedded-core.git
+git clone -b 2.20 https://github.com/openembedded/bitbake.git openembedded-core/bitbake
+git clone -b blacksail https://git.openembedded.org/meta-openembedded
+git clone -b blacksail https://github.com/prashantdivate/meta-sirius.git
 ```
 
 If your local `meta-sirius` checkout is already elsewhere, use that path instead
@@ -40,7 +41,7 @@ of cloning it again.
 
 ```sh
 cd ~/yocto
-source poky/oe-init-build-env build-sirius-qemu
+source openembedded-core/oe-init-build-env build-sirius-qemu
 ```
 
 ## 4. Configure local.conf
@@ -49,10 +50,12 @@ Add this to `conf/local.conf`:
 
 ```conf
 MACHINE = "qemux86-64"
-DISTRO = "poky"
+INIT_MANAGER = "systemd"
 PACKAGE_CLASSES = "package_ipk"
-EXTRA_IMAGE_FEATURES += "debug-tweaks ssh-server-openssh"
+EXTRA_IMAGE_FEATURES += "ssh-server-openssh"
 ```
+
+Provision login credentials before booting. The image does not set a shared root password.
 
 ## 5. Add Layers
 

@@ -6,20 +6,12 @@ DESCRIPTION = "Instead of breaking the traffic down per protocol or per subnet, 
 like most tools do, it groups bandwidth by process ID (PID)."
 HOMEPAGE = "https://github.com/raboof/nethogs"
 SECTION = "net"
-LICENSE = "CLOSED"
+LICENSE = "GPL-2.0-or-later"
+LIC_FILES_CHKSUM = "file://COPYING;md5=b234ee4d69f5fce4486a80fdaf4a4263"
 
-# Official dependencies required to build nethogs binaries
-DEPENDS = "ncurses libpcap"
-
-# Standard repository pointer appending the explicit version tag requested by maintainers
 SRC_URI = "git://github.com/raboof/nethogs.git;branch=main;protocol=https"
 
-# Matching commit ID hash for release version 0.8.8
 SRCREV = "2d5e96c5af8edc9dbdfa61ca71464f636a2af291"
-
-S = "${WORKDIR}/git"
-
-# Automatically handle the updated build matrix architecture
 inherit meson pkgconfig
 
 DEPENDS = "ncurses libpcap"

@@ -2,7 +2,8 @@
 # Released under the MIT license (see COPYING.MIT for the terms)
 
 SUMMARY = "Fail2Ban OpenSSH brute-force protection config"
-LICENSE = "CLOSED"
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
 SRC_URI = " \
     file://jail.local \
@@ -17,20 +18,20 @@ inherit systemd
 
 do_install() {
     install -d ${D}${sysconfdir}/fail2ban
-    install -m 0644 ${WORKDIR}/jail.local ${D}${sysconfdir}/fail2ban/jail.local
+    install -m 0644 ${UNPACKDIR}/jail.local ${D}${sysconfdir}/fail2ban/jail.local
 
     install -d ${D}${sysconfdir}/fail2ban/filter.d
-    install -m 0644 ${WORKDIR}/sshd-custom.conf ${D}${sysconfdir}/fail2ban/filter.d/sshd-custom.conf
+    install -m 0644 ${UNPACKDIR}/sshd-custom.conf ${D}${sysconfdir}/fail2ban/filter.d/sshd-custom.conf
 
     install -d ${D}${sysconfdir}/fail2ban/action.d
-    install -m 0644 ${WORKDIR}/nftables-sshd.conf ${D}${sysconfdir}/fail2ban/action.d/nftables-sshd.conf
+    install -m 0644 ${UNPACKDIR}/nftables-sshd.conf ${D}${sysconfdir}/fail2ban/action.d/nftables-sshd.conf
 
     install -d ${D}${sysconfdir}
-    install -m 0644 ${WORKDIR}/nftables.conf ${D}${sysconfdir}/nftables.conf
+    install -m 0644 ${UNPACKDIR}/nftables.conf ${D}${sysconfdir}/nftables.conf
 
     install -d ${D}${systemd_system_unitdir}
-    install -m 0644 ${WORKDIR}/sirius-nftables.service ${D}${systemd_system_unitdir}/sirius-nftables.service
-    install -m 0644 ${WORKDIR}/fail2ban.service ${D}${systemd_system_unitdir}/fail2ban.service
+    install -m 0644 ${UNPACKDIR}/sirius-nftables.service ${D}${systemd_system_unitdir}/sirius-nftables.service
+    install -m 0644 ${UNPACKDIR}/fail2ban.service ${D}${systemd_system_unitdir}/fail2ban.service
 }
 
 RDEPENDS:${PN} += "python3-fail2ban nftables openssh-sshd"
